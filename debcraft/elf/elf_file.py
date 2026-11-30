@@ -19,6 +19,7 @@
 import pathlib
 import subprocess
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 from elftools.common.exceptions import ELFError
 from elftools.elf import dynamic, elffile
@@ -103,11 +104,13 @@ class ElfFile:
             elf_data.is_dynamic = True
             for tag in dynamic_section.iter_tags():
                 if tag.entry.d_tag == "DT_NEEDED":
-                    needed = tag.needed
+                    # DynamicTag sets .needed dynamically via setattr in pyelftools.
+                    needed: str = cast(Any, tag).needed
                     if ".so." in needed:
                         elf_data.needed.append(ElfLibrary.from_name(needed))
                 elif tag.entry.d_tag == "DT_SONAME":
-                    soname = tag.soname
+                    # DynamicTag sets .soname dynamically via setattr in pyelftools.
+                    soname: str = cast(Any, tag).soname
                     elf_lib = ElfLibrary.from_name(soname)
                     elf_data.libname = elf_lib.libname
                     elf_data.ver = elf_lib.ver
