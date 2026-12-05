@@ -155,11 +155,13 @@ def _read_undefined_symbols(path: pathlib.Path) -> set[str]:
             ["nm", "-uD", path], capture_output=True, text=True, check=True
         )
     except subprocess.CalledProcessError as err:
-        raise errors.DebcraftError(f"error running nm on {path}: {err.stderr}")
-    except FileNotFoundError:
+        raise errors.DebcraftCommandError.from_called_process_error(
+            f"error running nm on {path}", err
+        ) from err
+    except FileNotFoundError as err:
         raise errors.DebcraftError(
             "required tool 'nm' not found on PATH; install the 'binutils' package"
-        )
+        ) from err
 
     for line in res.stdout.splitlines():
         parts = line.strip().split()

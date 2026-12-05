@@ -73,11 +73,11 @@ class _LibraryMap:
                 ["ldconfig", "-p"], capture_output=True, text=True, check=True
             )
         except subprocess.CalledProcessError as err:
-            raise errors.DebcraftError(
-                f"ldconfig failed with exit code {err.returncode}"
-            )
-        except FileNotFoundError:
-            raise errors.DebcraftError("ldconfig not found on this system")
+            raise errors.DebcraftCommandError.from_called_process_error(
+                "ldconfig failed", err
+            ) from err
+        except FileNotFoundError as err:
+            raise errors.DebcraftError("ldconfig not found on this system") from err
 
         mapping: dict[str, str] = {}
 

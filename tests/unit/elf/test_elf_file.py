@@ -18,10 +18,12 @@
 
 import pathlib
 import platform
+import subprocess
 
 import pytest
 import pytest_mock
 from craft_application.util import get_host_architecture
+from craft_cli.pytest_plugin import raises_craft_error
 from debcraft import errors, util
 from debcraft.elf import ElfFile, ElfLibrary, elf_file
 from debcraft.elf.elf_file import _get_elf_debian_arch
@@ -72,7 +74,7 @@ def test_elf_file_not_elf():
     path = pathlib.Path("/etc/issue")
     assert not ElfFile.is_elf(path)
 
-    with pytest.raises(errors.DebcraftError, match="Magic number does not match"):
+    with raises_craft_error(errors.DebcraftError, match="Magic number does not match"):
         ElfFile.from_path(path)
 
 
@@ -152,3 +154,24 @@ def test_read_undefined_symbols(mocker, fake_nm_output):
         "LZ4_versionString",
         "__assert_fail@GLIBC_2.2.5",
     ]
+
+
+def test_read_undefined_symbols_error(mocker):
+    path = pathlib.Path("/some/path")
+    mocker.patch(
+        "debcraft.elf.elf_file.subprocess.run",
+        side_effect=subprocess.CalledProcessError(
+            1, ["nm", "-uD", path], stderr="nm: /some/path: no symbols"
+        ),
+    )
+
+    with raises_craft_error(
+        errors.DebcraftCommandError,
+        match="^error running nm on /some/path$",
+        details="`nm -uD /some/path` failed with exit code 1",
+    ) as exc_info:
+        elf_file._read_undefined_symbols(path)
+
+    error = exc_info.value
+    assert isinstance(error, errors.DebcraftCommandError)
+    assert error.stderr == "nm: /some/path: no symbols"
