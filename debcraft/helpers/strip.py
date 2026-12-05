@@ -56,8 +56,8 @@ class Strip(Helper):
             args.append(elf_file.path)
             try:
                 emit.progress(f"Strip binary: {rel_path!s}")
-                subprocess.run(args, check=True)
+                subprocess.run(args, check=True, stderr=subprocess.PIPE, text=True)
             except subprocess.CalledProcessError as error:
-                raise errors.DebcraftError(
-                    f"cannot strip {rel_path!s}", details=error.stderr
-                )
+                raise errors.DebcraftCommandError.from_called_process_error(
+                    f"cannot strip {rel_path!s}", error
+                ) from error

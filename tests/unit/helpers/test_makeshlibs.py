@@ -16,7 +16,11 @@
 
 """Tests for debcraft's makeshlibs helper."""
 
+import subprocess
+
 import pytest
+from craft_cli.pytest_plugin import raises_craft_error
+from debcraft import errors
 from debcraft.elf import ElfFile
 from debcraft.helpers import makeshlibs
 
@@ -100,3 +104,36 @@ def test_run(
 )
 def test_get_shlibs_friendly_version(version: str, expected: str) -> None:
     assert makeshlibs.Makeshlibs._get_shlibs_friendly_version(version) == expected
+
+
+def test_get_lib_dirs_ldconfig_error(mocker):
+    makeshlibs._get_lib_dirs.cache_clear()
+    mocker.patch(
+        "debcraft.helpers.makeshlibs.subprocess.run",
+        side_effect=subprocess.CalledProcessError(
+            1, ["ldconfig", "-vNX"], stderr="ldconfig: error"
+        ),
+    )
+
+    with raises_craft_error(
+        errors.DebcraftCommandError,
+        match="^cannot query ldconfig for library directories$",
+        details="`ldconfig -vNX` failed with exit code 1",
+    ) as exc_info:
+        makeshlibs._get_lib_dirs("x86_64-linux-gnu")
+
+    error = exc_info.value
+    assert isinstance(error, errors.DebcraftCommandError)
+    assert error.stderr == "ldconfig: error"
+
+
+def test_get_lib_dirs_ldconfig_not_found(mocker):
+    makeshlibs._get_lib_dirs.cache_clear()
+    mocker.patch(
+        "debcraft.helpers.makeshlibs.subprocess.run", side_effect=FileNotFoundError
+    )
+
+    with raises_craft_error(
+        errors.DebcraftError, match="cannot query ldconfig for library directories"
+    ):
+        makeshlibs._get_lib_dirs("x86_64-linux-gnu")

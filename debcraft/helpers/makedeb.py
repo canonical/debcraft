@@ -25,7 +25,7 @@ from typing import Any, cast
 import zstandard as zstd
 from craft_cli import emit
 
-from debcraft import models
+from debcraft import errors, models
 
 from .helpers import Helper
 
@@ -92,7 +92,13 @@ class Makedeb(Helper):
                     "data.tar.zst",
                 ],
                 check=True,
+                stderr=subprocess.PIPE,
+                text=True,
             )
+        except subprocess.CalledProcessError as err:
+            raise errors.DebcraftCommandError.from_called_process_error(
+                f"cannot create deb package {deb_name}", err
+            ) from err
         finally:
             os.chdir(cwd)
 
