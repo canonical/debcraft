@@ -16,8 +16,11 @@
 
 """Tests for debcraft's strip helper."""
 
+import subprocess
 from unittest.mock import call
 
+from craft_cli.pytest_plugin import raises_craft_error
+from debcraft import errors
 from debcraft.elf import ElfFile
 from debcraft.helpers import strip
 
@@ -51,6 +54,8 @@ def test_run(mocker, tmp_path):
                 exe,
             ],
             check=True,
+            stderr=subprocess.PIPE,
+            text=True,
         ),
         call(
             [
@@ -61,5 +66,33 @@ def test_run(mocker, tmp_path):
                 lib,
             ],
             check=True,
+            stderr=subprocess.PIPE,
+            text=True,
         ),
     ]
+
+
+def test_run_error(mocker, tmp_path):
+    exe = tmp_path / "foo"
+    exe.touch()
+    exe.chmod(0o755)
+    mocker.patch(
+        "debcraft.elf.elf_utils.get_elf_files", return_value=[ElfFile(path=exe)]
+    )
+    mocker.patch(
+        "subprocess.run",
+        side_effect=subprocess.CalledProcessError(
+            1, ["strip", exe], stderr="strip: foo: file format not recognized"
+        ),
+    )
+
+    with raises_craft_error(
+        errors.DebcraftCommandError,
+        match="^cannot strip foo$",
+        details="failed with exit code 1",
+    ) as exc_info:
+        strip.Strip().run(install_dir=tmp_path)
+
+    error = exc_info.value
+    assert isinstance(error, errors.DebcraftCommandError)
+    assert error.stderr == "strip: foo: file format not recognized"

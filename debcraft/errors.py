@@ -16,11 +16,34 @@
 
 """Debcraft error definitions."""
 
-from craft_cli import CraftError
+import shlex
+import subprocess
+
+from craft_cli import CraftCommandError, CraftError
 
 
 class DebcraftError(CraftError):
     """Failure in a Debcraft operation."""
+
+
+class DebcraftCommandError(DebcraftError, CraftCommandError):
+    """Failure of a command run by Debcraft."""
+
+    @classmethod
+    def from_called_process_error(
+        cls, message: str, error: subprocess.CalledProcessError
+    ) -> "DebcraftCommandError":
+        """Create the error from a failed command, keeping its stderr.
+
+        :param message: The error message to show to the user.
+        :param error: The error raised for the failed command.
+        """
+        command = shlex.join(str(arg) for arg in error.cmd)
+        return cls(
+            message,
+            stderr=error.stderr,
+            details=f"Command `{command}` failed with exit code {error.returncode}.",
+        )
 
 
 class FeatureNotImplementedError(DebcraftError, NotImplementedError):
