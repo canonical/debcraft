@@ -22,6 +22,7 @@ import platform
 import pytest
 import pytest_mock
 from craft_application.util import get_host_architecture
+from craft_cli.pytest_plugin import raises_craft_error
 from debcraft import errors, util
 from debcraft.elf import ElfFile, ElfLibrary, elf_file
 from debcraft.elf.elf_file import _get_elf_debian_arch
@@ -72,7 +73,7 @@ def test_elf_file_not_elf():
     path = pathlib.Path("/etc/issue")
     assert not ElfFile.is_elf(path)
 
-    with pytest.raises(errors.DebcraftError, match="Magic number does not match"):
+    with raises_craft_error(errors.DebcraftError, match="Magic number does not match"):
         ElfFile.from_path(path)
 
 
