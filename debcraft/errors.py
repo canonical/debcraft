@@ -20,6 +20,7 @@ import shlex
 import subprocess
 
 from craft_cli import CraftCommandError, CraftError
+from typing_extensions import Self
 
 
 class DebcraftError(CraftError):
@@ -32,7 +33,7 @@ class DebcraftCommandError(DebcraftError, CraftCommandError):
     @classmethod
     def from_called_process_error(
         cls, message: str, error: subprocess.CalledProcessError
-    ) -> "DebcraftCommandError":
+    ) -> Self:
         """Create the error from a failed command, keeping its stderr.
 
         :param message: The error message to show to the user.
