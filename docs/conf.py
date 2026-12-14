@@ -30,12 +30,13 @@ author = "Canonical"
 # TODO: Uncomment and replace 'starcraft' with the product's main module on release
 # major, minor, *_ = starcraft.__version__.split(".")
 # release = "dev" if os.environ.get("READTHEDOCS_VERSION") == "latest" else f"{major}.{minor}"
+release = "latest"
 
 # The year in the copyright statement
 copyright = f"2023-{datetime.date.today().year}"
 
 # Documentation website URL
-ogp_site_url = "https://canonical-debcraft.readthedocs-hosted.com/"
+ogp_site_url = "https://ubuntu.com/docs/debcraft"
 
 # Preview name of the documentation website
 ogp_site_name = project
@@ -87,7 +88,7 @@ html_theme_options = {
 }
 
 # The project slug passed to the sphinx-notfound-page extension
-slug = "debcraft"
+slug = "docs/debcraft"
 
 
 #########################
@@ -95,7 +96,7 @@ slug = "debcraft"
 #########################
 
 # Use RTD canonical URL to ensure duplicate pages have a specific canonical URL
-html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "/")
+html_baseurl = f"{ogp_site_url}/{release}/"
 
 # sphinx-sitemap uses html_baseurl to generate the full URL for each page:
 sitemap_url_scheme = "{link}"
@@ -228,16 +229,15 @@ exclude_patterns = [
 ]
 
 # Adds custom CSS files, located remotely or in 'html_static_path'.
-# TODO: Uncomment to enable Google Analytics on public projects.
-# html_css_files = [
-#     "https://assets.ubuntu.com/v1/d86746ef-cookie_banner.css",
-# ]
+html_css_files = [
+    "https://assets.ubuntu.com/v1/d86746ef-cookie_banner.css",
+]
 
 # Adds custom JavaScript files, located remotely or in 'html_static_path'.
-# TODO: Uncomment to enable Google Analytics on public projects.
-# html_js_files = [
-#     "https://assets.ubuntu.com/v1/287a5e8f-bundle.js",
-# ]
+html_js_files = [
+    "https://assets.ubuntu.com/v1/287a5e8f-bundle.js",
+    "js/overwrite-links.js",
+]
 
 # Appends extra markup to the end of every document written in reST
 # rst_epilog = """

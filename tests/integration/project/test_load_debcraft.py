@@ -22,6 +22,7 @@ import shutil
 import craft_application
 import pytest
 from craft_application.errors import CraftValidationError
+from craft_cli.pytest_plugin import raises_craft_error
 
 VALID_PROJECTS_DIR = pathlib.Path(__file__).parent / "valid-projects"
 INVALID_PROJECTS_DIR = pathlib.Path(__file__).parent / "invalid-projects"
@@ -53,5 +54,5 @@ def test_load_invalid_project(
     error_message = re.escape((project_dir / "error-message.txt").read_text().rstrip())
     project_service = real_services.get("project")
     project_service.configure(platform=None, build_for=None)
-    with pytest.raises(CraftValidationError, match=error_message):
+    with raises_craft_error(CraftValidationError, match=error_message):
         project_service.get()

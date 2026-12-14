@@ -18,6 +18,7 @@
 
 import pytest
 import pytest_mock
+from craft_cli.pytest_plugin import raises_craft_error
 from debcraft import errors, util
 
 
@@ -44,7 +45,7 @@ def test_get_arch_triplet(
 
 def test_get_arch_triplet_error():
     expected = "arch triplet is not defined for arch 'other'"
-    with pytest.raises(errors.DebcraftError, match=expected):
+    with raises_craft_error(errors.DebcraftError, match=expected):
         util.get_arch_triplet("other")
 
 

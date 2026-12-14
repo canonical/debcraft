@@ -17,6 +17,7 @@
 
 import pytest
 from craft_application.models import VersionStr
+from craft_cli.pytest_plugin import raises_craft_error
 from craft_parts import LifecycleManager
 from debcraft import errors
 from debcraft.services import lifecycle
@@ -61,7 +62,7 @@ def test_is_native_package(
     if is_native is not None:
         assert lifecycle._is_native_package(tmp_path, version) == is_native
     else:
-        with pytest.raises(errors.DebcraftError, match="Mismatch"):
+        with raises_craft_error(errors.DebcraftError, match="Mismatch"):
             lifecycle._is_native_package(tmp_path, version)
 
 
