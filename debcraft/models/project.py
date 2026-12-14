@@ -46,15 +46,11 @@ BaseT = Literal[
     "ubuntu@26.04",
     "ubuntu@26.10",
 ]
-BuildBaseT = Annotated[
-    Literal[
-        "ubuntu@22.04",
-        "ubuntu@24.04",
-        "ubuntu@26.04",
-        "devel",
-    ]
-    | None,
-    pydantic.Field(validate_default=True),
+BuildBaseT = Literal[
+    "ubuntu@22.04",
+    "ubuntu@24.04",
+    "ubuntu@26.04",
+    "devel",
 ]
 
 
@@ -99,7 +95,7 @@ class Project(models.Project):
     original_maintainer: str | None = None
     uploaders: list[str] | None = None
     base: BaseT
-    build_base: BuildBaseT = None
+    build_base: BuildBaseT | None = pydantic.Field(default=None)
 
     platforms: PlatformsDict | None = pydantic.Field(
         default=None,
