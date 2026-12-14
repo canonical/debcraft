@@ -172,11 +172,13 @@ def _gen_dpkg_buildflags() -> Generator[str, None, None]:
             check=True,
         )
     except subprocess.CalledProcessError as err:
-        raise errors.DebcraftError(f"error obtaining build flags: {err.stderr}")
-    except FileNotFoundError:
+        raise errors.DebcraftCommandError.from_called_process_error(
+            "error obtaining build flags", err
+        ) from err
+    except FileNotFoundError as err:
         raise errors.DebcraftError(
             "required tool 'dpkg-buildflags' not found on PATH; install the 'dpkg-dev' package"
-        )
+        ) from err
 
     for line in res.stdout.splitlines():
         yield line.removeprefix("export ")

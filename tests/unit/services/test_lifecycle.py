@@ -15,6 +15,8 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Tests for debcraft's lifecycle service."""
 
+import subprocess
+
 import pytest
 from craft_application.models import VersionStr
 from craft_cli.pytest_plugin import raises_craft_error
@@ -87,3 +89,23 @@ def test_build_environment(mocker, default_factory):
         "CXXFLAGS='-O2 -g'",
         "LDFLAGS='-Wl,-Bsymbolic-functions'",
     ]
+
+
+def test_gen_dpkg_buildflags_error(mocker):
+    mocker.patch(
+        "debcraft.services.lifecycle.subprocess.run",
+        side_effect=subprocess.CalledProcessError(
+            2, ["dpkg-buildflags", "--export=sh"], stderr="dpkg-buildflags: error"
+        ),
+    )
+
+    with raises_craft_error(
+        errors.DebcraftCommandError,
+        match="^error obtaining build flags$",
+        details="`dpkg-buildflags --export=sh` failed with exit code 2",
+    ) as exc_info:
+        list(lifecycle._gen_dpkg_buildflags())
+
+    error = exc_info.value
+    assert isinstance(error, errors.DebcraftCommandError)
+    assert error.stderr == "dpkg-buildflags: error"

@@ -125,13 +125,17 @@ def _get_lib_dirs(arch_triplet: str) -> list[str]:
     }
 
     try:
-        output = subprocess.check_output(
-            ["ldconfig", "-vNX"], stderr=subprocess.DEVNULL
-        ).decode()
-    except (subprocess.CalledProcessError, FileNotFoundError) as err:
+        output = subprocess.run(
+            ["ldconfig", "-vNX"], capture_output=True, text=True, check=True
+        ).stdout
+    except subprocess.CalledProcessError as err:
+        raise errors.DebcraftCommandError.from_called_process_error(
+            "cannot query ldconfig for library directories", err
+        ) from err
+    except FileNotFoundError as err:
         raise errors.DebcraftError(
             f"cannot query ldconfig for library directories: {err}"
-        )
+        ) from err
 
     for line in output.splitlines():
         if line.startswith("/"):

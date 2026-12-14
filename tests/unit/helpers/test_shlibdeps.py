@@ -17,9 +17,12 @@
 """Tests for debcraft's shlibdeps helper."""
 
 import pathlib
+import subprocess
 import textwrap
 
 import pytest
+from craft_cli.pytest_plugin import raises_craft_error
+from debcraft import errors
 from debcraft.elf import ElfFile, ElfLibrary
 from debcraft.helpers import shlibdeps
 
@@ -246,3 +249,23 @@ def test_add_deb_info_symbol_deps(undefined, libsyms, versions):
 
     helper._add_deb_info_symbol_deps(lib, undefined, pkg_versions)
     assert pkg_versions == versions
+
+
+def test_librarymap_ldconfig_error(mocker):
+    mocker.patch(
+        "debcraft.helpers.shlibdeps.subprocess.run",
+        side_effect=subprocess.CalledProcessError(
+            1, ["ldconfig", "-p"], stderr="ldconfig: error"
+        ),
+    )
+
+    with raises_craft_error(
+        errors.DebcraftCommandError,
+        match="^ldconfig failed$",
+        details=r"^Command `ldconfig -p` failed with exit code 1\.$",
+    ) as exc_info:
+        shlibdeps._LibraryMap(arch="amd64")
+
+    error = exc_info.value
+    assert isinstance(error, errors.DebcraftCommandError)
+    assert error.stderr == "ldconfig: error"
