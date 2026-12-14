@@ -45,15 +45,12 @@ BaseT = Literal[
     "ubuntu@26.04",
     "ubuntu@26.10",
 ]
-BuildBaseT = Annotated[
-    Literal[
-        "ubuntu@22.04",
-        "ubuntu@24.04",
-        "ubuntu@26.04",
-        "ubuntu@26.10",
-        "devel",
-    ],
-    pydantic.Field(validate_default=True),
+BuildBaseT = Literal[
+    "ubuntu@22.04",
+    "ubuntu@24.04",
+    "ubuntu@26.04",
+    "ubuntu@26.10",
+    "devel",
 ]
 
 
@@ -98,7 +95,9 @@ class Project(models.Project):
     original_maintainer: str | None = None
     uploaders: list[str] | None = None
     base: BaseT  # ty: ignore[incompatible-mutable-override]
-    build_base: BuildBaseT | None = None  # ty: ignore[incompatible-mutable-override]
+    build_base: BuildBaseT | None = pydantic.Field(  # ty: ignore[incompatible-mutable-override]
+        default=None
+    )
 
     platforms: PlatformsDict | None = pydantic.Field(  # ty: ignore[incompatible-attribute-override]
         default=None,

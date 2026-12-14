@@ -15,9 +15,13 @@
 #  with this program.  If not, see <http://www.gnu.org/licenses/>.
 """Unit tests for the debcraft project model."""
 
+import importlib
+import warnings
+
 import pytest
 from craft_providers import bases
 from debcraft.models import project
+from pydantic.warnings import UnsupportedFieldAttributeWarning
 
 
 @pytest.mark.parametrize(
@@ -123,6 +127,14 @@ def test_project_base_invalid(default_project_raw):
     default_project_raw["base"] = "ubuntu@20.04"
     with pytest.raises(ValueError, match="base"):
         project.Project.model_validate(default_project_raw)
+
+
+def test_project_build_base_field_metadata() -> None:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UnsupportedFieldAttributeWarning)
+        importlib.reload(project)
+
+    assert project.Project.model_fields["build_base"].default is None
 
 
 @pytest.mark.parametrize(
