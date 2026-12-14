@@ -26,7 +26,6 @@ from craft_application import models
 from craft_application.models import PlatformsDict
 from craft_application.models.project import DevelBaseInfo
 from craft_providers import bases
-from craft_providers.bases import BuilddBaseAlias
 from craft_providers.errors import BaseConfigurationError
 from typing_extensions import Self, override
 
@@ -50,6 +49,7 @@ BuildBaseT = Literal[
     "ubuntu@22.04",
     "ubuntu@24.04",
     "ubuntu@26.04",
+    "ubuntu@26.10",
     "devel",
 ]
 
@@ -94,10 +94,12 @@ class Project(models.Project):
     maintainer: str
     original_maintainer: str | None = None
     uploaders: list[str] | None = None
-    base: BaseT
-    build_base: BuildBaseT | None = pydantic.Field(default=None)
+    base: BaseT  # ty: ignore[incompatible-mutable-override]
+    build_base: BuildBaseT | None = pydantic.Field(  # ty: ignore[incompatible-mutable-override]
+        default=None
+    )
 
-    platforms: PlatformsDict | None = pydantic.Field(
+    platforms: PlatformsDict | None = pydantic.Field(  # ty: ignore[incompatible-attribute-override]
         default=None,
         description="Determines which architectures the project builds and runs on.",
         examples=[
@@ -176,12 +178,7 @@ class Project(models.Project):
     @classmethod
     @override
     def _get_devel_bases(cls) -> Iterable[DevelBaseInfo]:
-        return [
-            DevelBaseInfo(
-                current_devel_base=BuilddBaseAlias.STONKING,
-                devel_base=BuilddBaseAlias.DEVEL,
-            )
-        ]
+        return ()
 
 
 class PackagesProject(models.CraftBaseModel, extra="ignore"):
